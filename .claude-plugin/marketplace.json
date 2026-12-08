@@ -1,0 +1,14 @@
+{
+  "name": "agentura",
+  "description": "Shared skills and tooling for agentic development",
+  "owner": {
+    "name": "tomakado"
+  },
+  "plugins": [
+    {
+      "name": "agentura",
+      "source": "./",
+      "description": "Shared skills and tooling for agentic development"
+    }
+  ]
+}

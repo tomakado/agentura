@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: rust-units
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A pruned, idiomatic, faster test suite that still catches every planted bug, with production code untouched and a report in PRUNE_REPORT.md.
