@@ -82,7 +82,11 @@ Read the tests and the code they test. Look for:
   Prefer real objects, then fakes, then mocks; don't mock types you don't own.
 - **Change detector**: asserts call order, internal call counts or private
   details that can change without changing behavior. Rewrite to assert the
-  observable result, or delete if the result is covered elsewhere.
+  observable result, or delete if the result is covered elsewhere. Not a
+  change detector: a golden file or snapshot pinning a contract another
+  process reads (wire format, API response, persisted keys, rendered prompt,
+  generated file). That is behavior; keep it. What goes is a hand-written
+  assertion repeating text a golden already pins.
 - **Dead**: skipped/ignored without a reason or issue link, or targeting code
   that no longer exists.
 - **Default-value data**: passes only because the expected value equals a
@@ -143,7 +147,9 @@ now. History belongs in version control and the issue tracker.
 
 **Keep**, even if it looks redundant: the only test covering a branch or error
 path; a regression test (renamed, not removed); an edge case someone clearly
-added on purpose (boundaries, empty input, unicode, overflow). When unsure
+added on purpose (boundaries, empty input, unicode, overflow); golden files
+pinning a contract; an assertion on text when the text is the only way the
+behavior shows. When unsure
 whether something is covered elsewhere, check — temporarily break the code path
 and see which tests fail. If unsure after that, keep it.
 
@@ -176,7 +182,11 @@ Bugs still caught: <how it was checked, one line>. Production code: unchanged.
 
 ## Changes
 ### path/to/test_file
-- `test_name` — <category>: <reason, a few words>. → <delete | merge into X | rename to Y | rewrite: ... | speed: ...>
+- `test_name` — <category>: <reason, a few words>. → <delete | merge into X | rename to Y | rewrite: ... | speed: ...> [still catches: <mutation>, for merges and rewrites]
+
+## No longer guarded
+Only if some behavior lost its last test on purpose (exact wording, pixel
+layout, a decision rather than a bug). One line each, so the user can object.
 
 ## Kept on purpose
 Only the non-obvious ones (looked redundant but are the sole check of something).
@@ -200,7 +210,12 @@ were fine as they were. Write it in the user's language.
 - Remove helpers, fixtures and imports left unused.
 - Rerun the suite. After introducing shared fixtures or parallelism, run it
   several times and in random order where the runner supports it (`-shuffle`,
-  `-p randomly`, `-race` for Go) — sharing is where flakiness comes from.
+  `-p randomly`, `-race` for Go) — sharing is where flakiness comes from. For
+  timing-sensitive suites, also run it under load (more parallel jobs than
+  cores) before and after, and report the failure rate, not just one green run.
+- A speed fix that would need a new seam in production code (an injectable
+  clock, a configurable timeout) is a proposal, not a change: production code
+  stays as is.
 - Spot-check that the pruned suite still catches bugs: for each behavior whose
   tests you deleted or merged, break it temporarily and confirm a test fails.
   Do the breaking in a throwaway copy of the project when that's practical,
@@ -209,6 +224,9 @@ were fine as they were. Write it in the user's language.
   behavior is enough; behaviors whose tests you didn't touch need none.
   Production files must be byte-identical at the end (`git diff`, or compare
   with a copy saved before the first break).
+- If the cleanup lands in several branches or pull requests, repeat the
+  spot-checks once on the combined result: a behavior can lose its last test
+  when two separately safe deletions meet.
 - Clean up anything the runs left behind.
 
 ## 6. Final message
